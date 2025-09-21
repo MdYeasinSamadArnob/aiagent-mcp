@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  elasticsearch-mcp-server:
+    image: modelcontextprotocol/elasticsearch-mcp-server:latest
+    container_name: elasticsearch-mcp-server
+    restart: unless-stopped
+    ports:
+      - "9999:8080"
+    environment:
+      # Elasticsearch Connection Configuration
+      ELASTICSEARCH_URL: "https://elastic:123456@10.11.200.109:9200"
+      ELASTICSEARCH_VERIFY_CERTS: "false"
+      ELASTICSEARCH_SSL_SHOW_WARN: "false"
+      
+      # Logging Configuration
+      RUST_LOG: "info"
+      
+      # Optional: Additional MCP Server Configuration
+      # MCP_SERVER_NAME: "elasticsearch-mcp"
+      # MCP_SERVER_VERSION: "0.4.5"
+    
+    # Health check to ensure the server is running
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    
+    # Resource limits (optional)
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 256M
+
+# Optional: Network configuration
+networks:
+  default:
+    name: elasticsearch-mcp-network
